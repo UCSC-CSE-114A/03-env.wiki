@@ -1,4 +1,4 @@
-# Assignment 3: Environment-Passing Interpreters and Higher-Order Functions (105 points)
+# Assignment 3: Environment-Passing Interpreters and Higher-Order Functions (125 points)
 
 The objective of this assignment is for you to gain (more) practice with writing *interpreters* for small programming languages. We've already seen interpreters; in fact, you wrote one for Assignment 2. For this assignment, we'll move on to *environment-passing* interpreters.
 
@@ -545,6 +545,28 @@ evalAll :: Env a => [VarExpr] -> a -> [Maybe Int]
 
 that takes a list of `VarExpr`s and an environment, and, using `map`, evaluates each `VarExpr` using the provided environment, resulting in a list of `Maybe Int` values.  Your implementation of `evalAll` *must* be written using `map`; don't change the skeleton code.  Your job will be to write the function `f` that is passed to `map`.
 
+`evalAll` should have the following sample behavior:
+
+```haskell
+ghci> evalAll emptyEnv [(NumVE 30) (NumVE 40) (NumVE 20)]
+Just 30, Just 40, Just 20]
+
+ghci> evalAll emptyEnv [(TimesVE (Var "z") (NumVE 3)), (TimesVE (NumVE 0) (NumVE 3))]
+[Nothing, Just 0]
+
+ghci> evalAll (extendEnv "z" 3 emptyEnv) [(NumVE 0) (MinusVE (NumVE 2) (NumVE 1)) (TimesVE (Var "z") (NumVE 3))]
+[Just 0, Just 1, Just 9]
+
+ghci> evalAll emptyEnv [(TimesVE (NumVE 7) (NumVE 3)) (TimesVE (NumVE 3) (NumVE 7))]
+[Just 21, Just 21]
+
+ghci> evalAll (extendEnv "z" 3 emptyEnv) [(Var "z") (TimesVE (Var "z") (Var "z")) (NumVE 1)]
+[Just 3, Just 9, Just 1]
+
+ghci> sumEval (extendEnv "z" 3 emptyEnv) [(NumVE 1) (Var "x") (Var "z")]
+[Just 1, Nothing, Just 3]]
+```
+
 <details>
   <summary>Hint</summary>
 
@@ -570,3 +592,25 @@ sumEval :: Env a => [VarExpr] -> a -> Maybe Int
 ```
 
 that takes a list of `VarExpr`s and an environment, and, using `foldr`, evaluates each `VarExpr` using the provided environment, resulting in a single `Maybe Int` value.  If any of the provided `VarExpr`s evaluate to `Nothing`, then `sumEval` should return `Nothing`; otherwise, it should return the sum of the `Int`s they evaluate to, wrapped in a `Just`.  Your implementation of `evalAll` *must* be written using `foldr`; don't change the skeleton code.  Your job will be to write the function `f` that is passed to `foldr`.
+
+`sumEval` should have the following sample behavior:
+
+```haskell
+ghci> sumEval emptyEnv [(NumVE 30) (NumVE 40) (NumVE 20)]
+Just 90
+
+ghci> sumEval emptyEnv [(TimesVE (Var "z") (NumVE 3)), (TimesVE (NumVE 0) (NumVE 3))]
+Nothing
+
+ghci> sumEval (extendEnv "z" 3 emptyEnv) [(NumVE 0) (MinusVE (NumVE 2) (NumVE 1)) (TimesVE (Var "z") (NumVE 3))]
+Just 10
+
+ghci> sumEval emptyEnv [(TimesVE (NumVE 7) (NumVE 3)) (TimesVE (NumVE 3) (NumVE 7))]
+Just 42
+
+ghci> sumEval (extendEnv "z" 3 emptyEnv) [(Var "z") (TimesVE (Var "z") (Var "z")) (NumVE 1)]
+Just 13
+
+ghci> sumEval (extendEnv "z" 3 emptyEnv) [(NumVE 1) (Var "x") (Var "z")]
+Nothing
+```
