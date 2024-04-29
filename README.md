@@ -110,9 +110,9 @@ You may also find it useful to use the Haskell interpreter, GHCi, to test your c
 
 # Problem Descriptions
 
-## Part 1: An Environment-Passing Interpreter
+## Part 1: Environment-Passing Interpreters
 
-The following `Expr` data type represents simple arithmetic expressions:
+The following `Expr` data type represents simple arithmetic expressions as *abstract syntax trees*:
 
 ```haskell
 data Expr = PlusE Expr Expr
@@ -121,7 +121,7 @@ data Expr = PlusE Expr Expr
           | NumE Int
 ```
 
-Here, `PlusE`, `MinusE`, `TimesE`, and `NumE`, are the *data constructors* that can be used to construct expressions of type `Expr`. For example, the `Expr`
+Here, `PlusE`, `MinusE`, `TimesE`, and `NumE`, are the *data constructors* that can be used to construct abstract syntax trees of type `Expr`. For example, the `Expr`
 
 ```haskell
 PlusE (NumE 3) (MinusE (NumE 2) (NumE 1))
@@ -211,7 +211,7 @@ that takes a `VarExpr` `e` and a `ListEnv` `env` and returns the result of evalu
 
 To evaluate an expression like "*x* + (2 - *y*)" given an environment, we look up the values of *x* and *y* in the environment and then substitute those values into the expression.
 
-For this problem, you may assume that environments contain *at most one* binding for each variable.  For instance, you can expect that `varExpr` will never get an environment argument that looks like `[("x", 4), ("y", 7), ("x", 5)]`, because that environment contains more than one binding for *x*.
+For this problem, you may assume that environments contain *at most one* binding for each variable.  For instance, you can expect that `varExprListEval` will never get an environment argument that looks like `[("x", 4), ("y", 7), ("x", 5)]`, because that environment contains more than one binding for *x*.  (But `varExprListEval` might get `[]`, which represents the empty environment, as its environment argument.)
 
 Notice that unlike `simpleEval`, which returned an `Int`, `varExprListEval` returns a `Maybe Int`. That's because the provided expression `e` might contain a variable that doesn't appear in `env`, and in that case, `varExprListEval` should return `Nothing`.  Otherwise, `varExprListEval` returns the expression's `Int` value, wrapped in the `Just` data constructor, giving us a value of type `Maybe Int`, as desired.
 
@@ -291,3 +291,140 @@ Nothing
 ghci> varExprFunEval (\v -> Nothing) (TimesVE (NumVE 7) (NumVE 3))
 Just 21
 ```
+
+## Part 2: Printing and comparing `VarExpr`s
+
+### 2(a): An instance of `Show` for `VarExpr` (10 points)
+
+If you were to type a `VarExpr` like `TimesVE (NumVE 7) (NumVE 3)` into GHCi, you'd get an error like the following:
+
+```
+ghci> TimesVE (NumVE 7) (NumVE 3)
+
+<interactive>:1:1: error:
+    • No instance for (Show VarExpr) arising from a use of ‘print’
+    • In a stmt of an interactive GHCi command: print it
+```
+
+This is because we haven't yet told Haskell *how* to turn a `VarExpr` into a printable string.  One way to do this would be to add a `deriving` clause to the `VarExpr` data type declaration, like this:
+
+```haskell
+data VarExpr = PlusVE VarExpr VarExpr
+             | MinusVE VarExpr VarExpr
+             | TimesVE VarExpr VarExpr
+             | NumVE Int
+             | Var String
+  deriving Show
+```
+
+Here, `deriving Show` tells Haskell to *automatically* figure out a way to print a `VarExpr`.  However, we might not like the result very much:
+
+```haskell
+ghci> TimesVE (NumVE 7) (NumVE 3)
+TimesVE (NumVE 7) (NumVE 3)
+```
+
+Wouldn't it be nice if we could instead have GHCi print a readable string, like `"(7 * 3)"`, instead of just giving us back the same ugly abstract syntax tree that we gave it?
+
+On Assignment 2, you wrote a *pretty printer* for expressions such as `Sine (Average VarX VarY)`, producing strings like `"sin(pi*((x+y)/2))"`.  For this problem, you'll do something similar, but will use it to *change how GHCi behaves* when confronted with a `VarExpr`.
+
+To accomplish that, you will implement a *custom instance* of Haskell's built-in `Show` type class.  We can declare an instance of `Show` for the `VarExpr` type as follows:
+
+```haskell
+instance Show VarExpr where
+  ... 
+```
+
+This *instance declaration* declares that `VarExpr` is an instance of the `Show` type class.  **Inside the instance declaration** (in place of the `...`), define a function `show :: VarExpr -> String` that takes a `VarExpr` and produces a `String`.
+
+The `show` function should have the following example behavior:
+
+```haskell
+ghci> show (NumE 8)
+"8"
+
+ghci> show (TimesVE (NumVE 7) (NumVE 3))
+"(7 * 3)"
+
+ghci> show (Plus (NumE 3) (Minus (NumE 2) (NumE 1)))
+"(3 + (2 - 1))"
+
+ghci> show (Times (Times (NumE 4) (NumE 6)) (Plus (NumE 1) (NumE 2)))
+"((4 * 6) * (1 + 2))"
+```
+
+Once the definition of `show` is in place inside the `Show` instance declaration for `VarExpr`, you should see the following behavior from GHCi:
+
+```haskell
+ghci> NumE 8
+8
+
+ghci> TimesVE (NumVE 7) (NumVE 3)
+(7 * 3)
+
+ghci> Plus (NumE 3) (Minus (NumE 2) (NumE 1))
+(3 + (2 - 1))
+
+ghci> Times (Times (NumE 4) (NumE 6)) (Plus (NumE 1) (NumE 2))
+((4 * 6) * (1 + 2))
+```
+
+### 2(b): An instance of `Eq` for `VarExpr` (10 points)
+
+What if we wanted to compare `VarExpr`s for equality using `(==)`?  Out of the box, Haskell won't let us do that, either:
+
+```haskell
+ghci> (TimesVE (NumVE 7) (NumVE 3)) == (TimesVE (NumVE 3) (NumVE 7))
+
+<interactive>:1:1: error:
+    • No instance for (Eq VarExpr) arising from a use of ‘==’
+    • In the expression:
+        (TimesVE (NumVE 7) (NumVE 3)) == (TimesVE (NumVE 7) (NumVE 3))
+      In an equation for ‘it’:
+          it = (TimesVE (NumVE 7) (NumVE 3)) == (TimesVE (NumVE 7) (NumVE 3))
+```
+
+We could stick `deriving Eq` on the data type declaration for `VarExpr` (or, if we wanted both `Eq` and `Show`, we'd go with `deriving (Eq, Show)`).  However, `deriving Eq` may not give us the behavior we want.  For example, let's say we want two `VarExpr`s to be considered equal according to `(==)` if they *evaluate to the same value*.  The automatically derived implementation of `(==)` that we would get if we wrote `deriving Eq` wouldn't do that, and so `(TimesVE (NumVE 7) (NumVE 3))` and `(TimesVE (NumVE 3) (NumVE 7))` would not be considered equal.
+
+For this problem, you will implement a *custom instance* of Haskell's built-in `Eq` type class for the `VarExpr` type as follows:
+
+```haskell
+instance Eq VarExpr where
+  ... 
+```
+
+This *instance declaration* declares that `VarExpr` is an instance of the `Eq` type class.  **Inside the instance declaration** (in place of the `...`), define a function `(==) :: VarExpr -> VarExpr -> Bool` that takes two `VarExpr`s and returns `True` if they are equal and `False` if they are not.
+
+To do the equality comparison, you should evaluate both `VarExpr`s *in an empty environment* (using one of the interpreters that you implemented in part 1 of the assignment).  Since you are evaluating the functions in an empty environment, expressions that contain variables will always evaluate to `Nothing`.  This means that for the purposes of this problem, any two expressions that contain variables will always be considered equal!
+
+The `(==)` function should have the following example behavior:
+
+```haskell
+ghci> (TimesVE (NumVE 7) (NumVE 3)) == (TimesVE (NumVE 3) (NumVE 7))
+True
+ghci> (TimesVE (NumVE 7) (NumVE 3)) == (TimesVE (NumVE 6) (NumVE 7))
+False
+ghci> NumVE 2 == NumVE 3
+False
+ghci> Var "x" == Var "x"
+True
+ghci> Var "y" == Var "x"
+True
+ghci> (TimesVE (NumVE 7) (NumVE 3)) == (TimesVE (NumVE 7) (Var "x")))
+False
+```
+
+<details>
+  <summary>Hint</summary>
+
+  You can (and should!) use `varExprListEval` or `varExprFunEval` in the implementation of `(==)`.  Either is fine to use.
+</details>
+
+## Part 3: A Representation-Independent Interpreter
+
+Notice that the functions `varExprListEval` and `varExprFunEval` are not that different.  They're both for evaluating `VarExpr`s, and they share a lot of code.  The only difference between them has to do with the type of environment representation that they use: `ListEnv` or `FunEnv`.  And `ListEnv` and `FunEnv` aren't that conceptually different, either.  They both give us a way to associate variables with values; they just do it in slightly different ways.
+
+Wouldn't it be nice if we could avoid repeating so much code, and write just *one* interpreter that could work regardless of whether we were representing environments as `ListEnv`s or `FunEnv`s?  That's what we'll do in this part of the assignment!  We will use Haskell's type class mechanism to define a generic *interface* for environments; then we'll write an interpreter that works with *any* environment that conforms to that interface, avoiding the need to write separate `varExprListEval` and `varExprFunEval` functions.
+
+#### 3(a): 
+
