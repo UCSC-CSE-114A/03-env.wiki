@@ -540,7 +540,7 @@ applies the function `(\x -> x + 5)` to each element of the list `[1, 2, 3]`, re
 For this problem, you will use `map` to implement a function
 
 ```haskell
-evalAll :: Env a => [VarExpr] -> a -> [Maybe Int]
+evalAll :: Env a => a -> [VarExpr] -> [Maybe Int]
 ```
 
 that takes a list of `VarExpr`s and an environment, and, using `map`, evaluates each `VarExpr` using the provided environment, resulting in a list of `Maybe Int` values.  Your implementation of `evalAll` *must* be written using `map`; don't change the skeleton code.  Your job will be to write the function `f` that is passed to `map`.
@@ -563,7 +563,7 @@ ghci> evalAll emptyEnv [(TimesVE (NumVE 7) (NumVE 3)) (TimesVE (NumVE 3) (NumVE 
 ghci> evalAll (extendEnv "z" 3 emptyEnv) [(Var "z") (TimesVE (Var "z") (Var "z")) (NumVE 1)]
 [Just 3, Just 9, Just 1]
 
-ghci> sumEval (extendEnv "z" 3 emptyEnv) [(NumVE 1) (Var "x") (Var "z")]
+ghci> evalAll (extendEnv "z" 3 emptyEnv) [(NumVE 1) (Var "x") (Var "z")]
 [Just 1, Nothing, Just 3]]
 ```
 
@@ -588,7 +588,7 @@ adds up the elements of the list `[1, 2, 3]`, resulting in `6`.  Whenever we wan
 For this problem, you will use `foldr` to implement a function
 
 ```haskell
-sumEval :: Env a => [VarExpr] -> a -> Maybe Int
+sumEval :: Env a => a -> [VarExpr] -> Maybe Int
 ```
 
 that takes a list of `VarExpr`s and an environment, and, using `foldr`, evaluates each `VarExpr` using the provided environment, resulting in a single `Maybe Int` value.  If any of the provided `VarExpr`s evaluate to `Nothing`, then `sumEval` should return `Nothing`; otherwise, it should return the sum of the `Int`s they evaluate to, wrapped in a `Just`.  Your implementation of `evalAll` *must* be written using `foldr`; don't change the skeleton code.  Your job will be to write the function `f` that is passed to `foldr`.
