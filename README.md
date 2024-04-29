@@ -237,7 +237,7 @@ Just 21
 <details>
   <summary>Hint</summary>
 
-  Consider writing a helper function to look things up in a `ListEnv`, and calling your helper function within `varExprListEval`. 
+  Consider writing a helper function to look things up in a `ListEnv`, and calling your helper function within `varExprListEval`.  You may want this helper function to have type `String -> ListEnv -> Maybe Int`.
 </details>
 
 ### Problem 1(c): A functional representation of environments (15 points)
@@ -272,7 +272,7 @@ For this problem, you will write a function
 varExprListEval :: VarExpr -> FunEnv -> Maybe Int
 ```
 
-that takes a `VarExpr` `e` and a `FunEnv` `env` and returns the result of evaluating `e` *given the environment* `env`.  As in problem 1(b), you may assume that environments contain *at most one* binding for each variable. If `e` contains variables not bound in `env`, `varExprFunEval` returns `Nothing`.  Otherwise, `varExprFunEval` returns the value of `e`, wrapped in `Just`.
+that takes a `VarExpr` `expr` and a `FunEnv` `env` and returns the result of evaluating `expr` *given the environment* `env`.  As in problem 1(b), you may assume that environments contain *at most one* binding for each variable. If `expr` contains variables not bound in `env`, `varExprFunEval` returns `Nothing`.  Otherwise, `varExprFunEval` returns the value of `expr`, wrapped in `Just`.
 
 This function should have the following sample behavior:
 ```haskell
@@ -294,7 +294,7 @@ Just 21
 
 ## Part 2: Printing and comparing `VarExpr`s
 
-### 2(a): An instance of `Show` for `VarExpr` (10 points)
+### Problem 2(a): An instance of `Show` for `VarExpr` (10 points)
 
 If you were to type a `VarExpr` like `TimesVE (NumVE 7) (NumVE 3)` into GHCi, you'd get an error like the following:
 
@@ -369,7 +369,7 @@ ghci> Times (Times (NumE 4) (NumE 6)) (Plus (NumE 1) (NumE 2))
 ((4 * 6) * (1 + 2))
 ```
 
-### 2(b): An instance of `Eq` for `VarExpr` (10 points)
+### Problem 2(b): An instance of `Eq` for `VarExpr` (10 points)
 
 What if we wanted to compare `VarExpr`s for equality using `(==)`?  Out of the box, Haskell won't let us do that, either:
 
@@ -420,11 +420,95 @@ False
   You can (and should!) use `varExprListEval` or `varExprFunEval` in the implementation of `(==)`.  Either is fine to use.
 </details>
 
-## Part 3: A Representation-Independent Interpreter
+## Part 3: Representation Independence
 
-Notice that the functions `varExprListEval` and `varExprFunEval` are not that different.  They're both for evaluating `VarExpr`s, and they share a lot of code.  The only difference between them has to do with the type of environment representation that they use: `ListEnv` or `FunEnv`.  And `ListEnv` and `FunEnv` aren't that conceptually different, either.  They both give us a way to associate variables with values; they just do it in slightly different ways.
+Notice that the functions `varExprListEval` and `varExprFunEval` are not that different.  They're both for evaluating `VarExpr`s, and they share a lot of code!  The only differences between them have to do with the type of environment representation that they use: `ListEnv` or `FunEnv`.  And `ListEnv` and `FunEnv` aren't that conceptually different, either.  They both give us a way to associate variables with values; they just do it in slightly different ways.
 
 Wouldn't it be nice if we could avoid repeating so much code, and write just *one* interpreter that could work regardless of whether we were representing environments as `ListEnv`s or `FunEnv`s?  That's what we'll do in this part of the assignment!  We will use Haskell's type class mechanism to define a generic *interface* for environments; then we'll write an interpreter that works with *any* environment that conforms to that interface, avoiding the need to write separate `varExprListEval` and `varExprFunEval` functions.
 
-#### 3(a): 
+### Problem 3(a): A type class for environments (30 points)
 
+In this problem, you will use the type class mechanism to define an `Env` type class.
+
+We've seen that `Eq` is a type class for things that are comparable for equality using `(==)`, and `Show` is a type class for things that can be turned into printable strings using `show`.  Likewise, `Env` is going to be a type class for things that can be used to look up the values of variables -- in other words, `Env` is going to be a type class for environments.
+
+We define the `Env` type class using the following *class declaration*:
+
+```haskell
+class Env a where
+  emptyEnv :: a
+  lookupInEnv :: String -> a -> Maybe Int
+  extendEnv :: String -> Int -> a -> a
+```
+
+The `Env` class declaration tells us that an `Env` can be anything that supports the three operations `emptyEnv`, `lookupInEnv`, and `extendEnv`:
+  * `emptyEnv` takes no arguments and returns an empty environment.
+  * `lookupInEnv` takes a `String` (representing a variable) and an environment, and returns `Nothing` if the variable isn't bound in the environment, and otherwise returns its `Int` value, wrapped in the `Just` constructor for `Maybe` values.
+  * `extendEnv` takes a `String`, an `Int`, and an environment, and returns a new environment that *extends* the provided environment: it contains all the same bindings as the old environment, but also contains a binding for the newly provided `String` and `Int`.  For the purposes of this problem, you can assume that calls to `extendEnv` will never try to extend the environment with a binding for a variable that is already in the provided environment.
+
+Taken together, these three functions form the *interface* of an environment.
+
+To make use of the `Env` type class, you will implement instances of `Env` for the `ListEnv` and `FunEnv` environment representations.  To do so, you need to implement different versions of the `emptyEnv`, `lookupInEnv`, and `extendEnv` functions for each of the two environment representations, inside their respective instance declarations.  You'll fill in implementations in place of `...` in the below code:
+
+```haskell
+instance Env ListEnv where
+  emptyEnv :: ListEnv
+  emptyEnv = ...
+
+  lookupInEnv :: String -> ListEnv -> Maybe Int
+  lookupInEnv s env = ...
+
+  extendEnv :: String -> Int -> ListEnv -> ListEnv
+  extendEnv s n env = ...
+
+instance Env FunEnv where
+  emptyEnv :: FunEnv
+  emptyEnv = ...
+
+  lookupInEnv :: String -> FunEnv -> Maybe Int
+  lookupInEnv s env = ...
+
+  extendEnv :: String -> Int -> FunEnv -> FunEnv
+  extendEnv s n env = ...
+```
+
+Notice how in the instance declarations, the type variable `a` used in the type class declaration is replaced by `ListEnv` or `FunEnv` respectively.
+
+### Problem 3(b): A representation-independent interpreter (20 points)
+
+Now that we've implemented instances of `Env` for our two different environment representations, we can return to our environment-passing interpreters and write a *single interpreter* that will work no matter what environment representation we use!
+
+For this problem, you will write a function `varExprEval` with the following type signature:
+
+```haskell
+varExprEval :: Env a => VarExpr -> a -> Maybe Int
+```
+
+The `Env a` at the beginning of the type signature is a *type class constraint* saying that whatever takes the place of the type variable `a` had better be some type for which there's an instance of the `Env` type class.  (In this case, there will be two choices: `ListEnv` and `FunEnv`.)  Accordingly, the `varExprEval` function needs to be written in a way that works no matter which instance of `Env` you decide to use.
+
+Other than that, `varExprEval` works just like `varExprListval` and `varExprListEval`.  It takes a `VarExpr` `expr` and an environment `env` and returns the result of evaluating `expr` given the environment `env`.  As in problem 1(b), you may assume that environments contain *at most one* binding for each variable. If `expr` contains variables not bound in `env`, `varExprFunEval` returns `Nothing`.  Otherwise, `varExprFunEval` returns the value of `expr`, wrapped in `Just`.
+
+<details>
+  <summary>Hint</summary>
+
+  You should call `lookupInEnv` inside `varExprEval`.
+</details>
+
+You can use `emptyEnv` and `extendEnv` to construct environments to pass to `varExprEval`.  Here are some example calls to `varExprEval`:
+
+```haskell
+ghci> varExprEval (extendEnv "x" 3 emptyEnv) (Var "x")
+Just 3
+
+ghci> varExprEval (extendEnv "x" 3 (extendEnv "y" 7 emptyEnv)) (PlusVE (Var "x") (MinusVE (NumVE 2) (Var "y")))
+Just (-3)
+
+ghci> varExprEval (extendEnv "x" 3 (extendEnv "y" 7 emptyEnv)) (TimesVE (Var "z") (NumVE 3))
+Nothing
+
+ghci> varExprEval emptyEnv (TimesVE (Var "x") (NumVE 3))
+Nothing
+
+ghci> varExprEval emptyEnv (TimesVE (NumVE 7) (NumVE 3))
+Just 21
+```
