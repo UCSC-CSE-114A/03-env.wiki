@@ -326,7 +326,7 @@ TimesVE (NumVE 7) (NumVE 3)
 
 Wouldn't it be nice if we could instead have GHCi print a readable string, like `"(7 * 3)"`, instead of just giving us back the same ugly abstract syntax tree that we gave it?
 
-On Assignment 2, you wrote a *pretty printer* for expressions such as `Sine (Average VarX VarY)`, producing strings like `"sin(pi*((x+y)/2))"`.  For this problem, you'll do something similar, but will use it to *change how GHCi behaves* when confronted with a `VarExpr`.
+For Assignment 2, you wrote a *pretty printer* for expressions such as `Sine (Average VarX VarY)`, producing strings like `"sin(pi*((x+y)/2))"`.  For this problem, you'll do something similar, but will use it to *change how GHCi behaves* when confronted with a `VarExpr`.
 
 To accomplish that, you will implement a *custom instance* of Haskell's built-in `Show` type class.  We can declare an instance of `Show` for the `VarExpr` type as follows:
 
@@ -492,7 +492,7 @@ varExprEval :: Env a => VarExpr -> a -> Maybe Int
 
 The `Env a` at the beginning of the type signature is a *type class constraint* saying that whatever takes the place of the type variable `a` had better be some type for which there's an instance of the `Env` type class.  (In this case, there will be two choices: `ListEnv` and `FunEnv`.)  Accordingly, the `varExprEval` function needs to be written in a way that works no matter which instance of `Env` you decide to use.
 
-Other than that, `varExprEval` works just like `varExprListval` and `varExprListEval`.  It takes a `VarExpr` `expr` and an environment `env` and returns the result of evaluating `expr` given the environment `env`.  As in problem 1(b), you may assume that environments contain *at most one* binding for each variable. If `expr` contains variables not bound in `env`, `varExprEval` returns `Nothing`.  Otherwise, `varExprEval` returns the value of `expr`, wrapped in `Just`.
+Other than that, `varExprEval` works just like `varExprListEval` and `varExprListEval`.  It takes a `VarExpr` `expr` and an environment `env` and returns the result of evaluating `expr` given the environment `env`.  As in problem 1(b), you may assume that environments contain *at most one* binding for each variable. If `expr` contains variables not bound in `env`, `varExprEval` returns `Nothing`.  Otherwise, `varExprEval` returns the value of `expr`, wrapped in `Just`.
 
 <details>
   <summary>Hint</summary>
