@@ -240,7 +240,7 @@ Just 21
   Consider writing a helper function to look things up in a `ListEnv`, and calling your helper function within `varExprListEval`. 
 </details>
 
-### Problem 1(c): A functional representation of environments
+### Problem 1(c): A functional representation of environments (15 points)
 
 So far, we've been representing environments as lists of pairs, like `[("x", 4), ("y", 7)]`.  But this isn't the only way to represent environments.  Conceptually, an environment is anything that associates variables with values.  Another way to represent an environment, then, would be as a *function* that takes a variable and returns the value associated with it.
 
