@@ -4,7 +4,7 @@ The objective of this assignment is for you to gain (more) practice with writing
 
 An environment is something that *associates variables with values*.  In a programming language implementation, we can use environments to associate each variable name in a program with that variable's value. Language implementations can also use environments to associate each variable name with other information about that variable, such as its *type*.
 
-There are different ways to represent environments in code, and we'll see some different options for representing them in this assignment.  We'll use Haskell's *type class* mechanism to help us write interpreters that are *representation-independent* -- that is, the way we write the interpreter code won't depend on the details of how environments are represented.
+There are different ways to represent environments in code, and we'll see some different options for representing them in this assignment.  We'll use Haskell's *type class* mechanism to help us write an interpreter that is *representation-independent* -- that is, the way we write the interpreter code won't depend on the details of how environments are represented.
 
 ## Environment and Setup
 
