@@ -1,4 +1,4 @@
-# Assignment 3: Environment-Passing Interpreters and Higher-Order Functions (XX points)
+# Assignment 3: Environment-Passing Interpreters and Higher-Order Functions (105 points)
 
 The objective of this assignment is for you to gain (more) practice with writing *interpreters* for small programming languages. We've already seen interpreters; in fact, you wrote one for Assignment 2. For this assignment, we'll move on to *environment-passing* interpreters.
 
@@ -203,7 +203,7 @@ For this problem, you will write a function
 varExprListEval :: VarExpr -> ListEnv -> Maybe Int
 ```
 
-that takes a `VarExpr` `e` and a `ListEnv` `env` and returns the result of evaluating `e` *given the environment* `env`.  For example, suppose we have the following environment:
+that takes a `VarExpr` `expr` and a `ListEnv` `env` and returns the result of evaluating `expr` *given the environment* `env`.  For example, suppose we have the following environment:
 
 ```haskell
 [("x", 4), ("y", 7)]
@@ -213,7 +213,7 @@ To evaluate an expression like "*x* + (2 - *y*)" given an environment, we look u
 
 For this problem, you may assume that environments contain *at most one* binding for each variable.  For instance, you can expect that `varExprListEval` will never get an environment argument that looks like `[("x", 4), ("y", 7), ("x", 5)]`, because that environment contains more than one binding for *x*.  (But `varExprListEval` might get `[]`, which represents the empty environment, as its environment argument.)
 
-Notice that unlike `simpleEval`, which returned an `Int`, `varExprListEval` returns a `Maybe Int`. That's because the provided expression `e` might contain a variable that doesn't appear in `env`, and in that case, `varExprListEval` should return `Nothing`.  Otherwise, `varExprListEval` returns the expression's `Int` value, wrapped in the `Just` data constructor, giving us a value of type `Maybe Int`, as desired.
+Notice that unlike `simpleEval`, which returned an `Int`, `varExprListEval` returns a `Maybe Int`. That's because the provided expression `expr` might contain a variable that doesn't appear in `env`, and in that case, `varExprListEval` should return `Nothing`.  Otherwise, `varExprListEval` returns the expression's `Int` value, wrapped in the `Just` data constructor, giving us a value of type `Maybe Int`, as desired.
 
 This function should have the following sample behavior:
 
@@ -474,6 +474,12 @@ instance Env FunEnv where
 
 Notice how in the instance declarations, the type variable `a` used in the type class declaration is replaced by `ListEnv` or `FunEnv` respectively.
 
+<details>
+  <summary>Hint</summary>
+
+  For environments of type `ListEnv`, the implementation of `extendEnv` will be extremely simple. For environments of type `FunEnv`, the implementation of `lookupInEnv` will be extremely simple!
+</details>
+
 ### Problem 3(b): A representation-independent interpreter (20 points)
 
 Now that we've implemented instances of `Env` for our two different environment representations, we can return to our environment-passing interpreters and write a *single interpreter* that will work no matter what environment representation we use!
@@ -486,7 +492,7 @@ varExprEval :: Env a => VarExpr -> a -> Maybe Int
 
 The `Env a` at the beginning of the type signature is a *type class constraint* saying that whatever takes the place of the type variable `a` had better be some type for which there's an instance of the `Env` type class.  (In this case, there will be two choices: `ListEnv` and `FunEnv`.)  Accordingly, the `varExprEval` function needs to be written in a way that works no matter which instance of `Env` you decide to use.
 
-Other than that, `varExprEval` works just like `varExprListval` and `varExprListEval`.  It takes a `VarExpr` `expr` and an environment `env` and returns the result of evaluating `expr` given the environment `env`.  As in problem 1(b), you may assume that environments contain *at most one* binding for each variable. If `expr` contains variables not bound in `env`, `varExprFunEval` returns `Nothing`.  Otherwise, `varExprFunEval` returns the value of `expr`, wrapped in `Just`.
+Other than that, `varExprEval` works just like `varExprListval` and `varExprListEval`.  It takes a `VarExpr` `expr` and an environment `env` and returns the result of evaluating `expr` given the environment `env`.  As in problem 1(b), you may assume that environments contain *at most one* binding for each variable. If `expr` contains variables not bound in `env`, `varExprEval` returns `Nothing`.  Otherwise, `varExprEval` returns the value of `expr`, wrapped in `Just`.
 
 <details>
   <summary>Hint</summary>
@@ -512,3 +518,55 @@ Nothing
 ghci> varExprEval emptyEnv (TimesVE (NumVE 7) (NumVE 3))
 Just 21
 ```
+
+### Part 4: Higher-Order Functions
+
+A *higher-order function* is a function that takes a function as an argument, or returns a function as its return value.
+
+We've already seen a few examples of higher-order functions on this assignment.  (For instance, the implementation of `extendEnv` for `FunEnv` both takes a function as its argument *and* returns a function as its return value!)
+
+In this part of the assignment, we will work with two famous higher-order functions: *map* and *reduce*.
+
+#### 4(a): Mapping `varExprEval` over a list of `Expr`s (10 points)
+
+The *map* function (`map` in Haskell) takes a function and a list as arguments, and returns a new list in which the provided function has been applied to each element in the list.  For example, the call
+
+```haskell
+map (\x -> x + 5) [1, 2, 3]
+```
+
+applies the function `(\x -> x + 5)` to each element of the list `[1, 2, 3]`, resulting in the list `[6, 7, 8]`.  Whenever we want to do the same thing to every element of a list, `map` comes in handy.
+
+For this problem, you will use `map` to implement a function
+
+```haskell
+evalAll :: Env a => [VarExpr] -> a -> [Maybe Int]
+```
+
+that takes a list of `VarExpr`s and an environment, and, using `map`, evaluates each `VarExpr` using the provided environment, resulting in a list of `Maybe Int` values.  Your implementation of `evalAll` *must* be written using `map`; don't change the skeleton code.  Your job will be to write the function `f` that is passed to `map`.
+
+<details>
+  <summary>Hint</summary>
+
+  The tricky part of this problem is making the types work out correctly.  You can't just define `f` to *be* `varExprEval`, because `varExprEval` doesn't have the right type -- but `f` should *use* `varExprEval`.
+</details>
+
+#### 4(a): Summing the values of a list of `Expr`s (10 points)
+
+The *reduce* function (`foldr` or `foldl` in Haskell) takes a function, a starting value, and a list as arguments, and returns a value that is the result of *combining* all the elements in the list using the provided function and starting value.  For example, the call
+
+```haskell
+foldr (+) 0 [1, 2, 3]
+```
+
+adds up the elements of the list `[1, 2, 3]`, resulting in `6`.  Whenever we want to boil down the contents of a list to a single value, `foldr` and `foldl` come in handy.
+
+(The difference between `foldr` and `foldl`  is whether they start from the right or the left side of the provided list.  If the provided operation is not *associative*, this difference matters -- but it wouldn't matter for the above example of summing the elements of the list.)
+
+For this problem, you will use `foldr` to implement a function
+
+```haskell
+sumEval :: Env a => [VarExpr] -> a -> Maybe Int
+```
+
+that takes a list of `VarExpr`s and an environment, and, using `foldr`, evaluates each `VarExpr` using the provided environment, resulting in a single `Maybe Int` value.  If any of the provided `VarExpr`s evaluate to `Nothing`, then `sumEval` should return `Nothing`; otherwise, it should return the sum of the `Int`s they evaluate to, wrapped in a `Just`.  Your implementation of `evalAll` *must* be written using `foldr`; don't change the skeleton code.  Your job will be to write the function `f` that is passed to `foldr`.
