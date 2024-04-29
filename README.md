@@ -519,15 +519,15 @@ ghci> varExprEval emptyEnv (TimesVE (NumVE 7) (NumVE 3))
 Just 21
 ```
 
-### Part 4: Higher-Order Functions
+## Part 4: Higher-Order Functions
 
 A *higher-order function* is a function that takes a function as an argument, or returns a function as its return value.
 
-We've already seen a few examples of higher-order functions on this assignment.  (For instance, the implementation of `extendEnv` for `FunEnv` both takes a function as its argument *and* returns a function as its return value!)
+We've already seen some higher-order functions on this assignment.  (For instance, the implementation of `extendEnv` for `FunEnv` both takes a function as its argument *and* returns a function as its return value!)
 
 In this part of the assignment, we will work with two famous higher-order functions: *map* and *reduce*.
 
-#### 4(a): Mapping `varExprEval` over a list of `Expr`s (10 points)
+### 4(a): Mapping `varExprEval` over a list of `Expr`s (10 points)
 
 The *map* function (`map` in Haskell) takes a function and a list as arguments, and returns a new list in which the provided function has been applied to each element in the list.  For example, the call
 
@@ -551,7 +551,7 @@ that takes a list of `VarExpr`s and an environment, and, using `map`, evaluates 
   The tricky part of this problem is making the types work out correctly.  You can't just define `f` to *be* `varExprEval`, because `varExprEval` doesn't have the right type -- but `f` should *use* `varExprEval`.
 </details>
 
-#### 4(a): Summing the values of a list of `Expr`s (10 points)
+### 4(b): Summing the values of a list of `Expr`s (10 points)
 
 The *reduce* function (`foldr` or `foldl` in Haskell) takes a function, a starting value, and a list as arguments, and returns a value that is the result of *combining* all the elements in the list using the provided function and starting value.  For example, the call
 
