@@ -121,7 +121,7 @@ data Expr = PlusE Expr Expr
           | NumE Int
 ```
 
-Here, `PlusE`, `MinusE`, `TimesE`, and `NumE`, are the *data constructors* that can be used to construct abstract syntax trees of type `Expr`. For example, the `Expr`
+Here, `PlusE`, `MinusE`, `TimesE`, and `NumE` are the *data constructors* that can be used to construct abstract syntax trees of type `Expr`. For example, the `Expr`
 
 ```haskell
 PlusE (NumE 3) (MinusE (NumE 2) (NumE 1))
