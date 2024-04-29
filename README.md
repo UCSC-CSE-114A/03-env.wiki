@@ -110,3 +110,126 @@ You may also find it useful to use the Haskell interpreter, GHCi, to test your c
 
 # Problem Descriptions
 
+## Part 1: An Environment-Passing Interpreter
+
+The following `Expr` data type represents simple arithmetic expressions:
+
+```haskell
+data Expr = PlusE Expr Expr
+          | MinusE Expr Expr
+          | TimesE Expr Expr
+          | NumE Int
+```
+
+Here, `PlusE`, `MinusE`, `TimesE`, and `NumE`, are the *data constructors* that can be used to construct expressions of type `Expr`. For example, the `Expr`
+
+```haskell
+PlusE (NumE 3) (MinusE (NumE 2) (NumE 1))
+```
+
+represents the arithmetic expression "3 + (2 - 1)",
+
+The `Expr`
+
+```haskell
+TimesE (TimesE (NumE 4) (NumE 6)) (PlusE (NumE 1) (NumE 2))
+```
+represents the arithmetic expression "(4 * 6) * (1 + 2)",
+
+and the `Expr` 
+
+```haskell
+NumE 8
+```
+
+represents the arithmetic expression "8".
+
+### Problem 1(a): Warm-up: A simple arithmetic interpreter (5 points)
+
+For this problem, you will write a function
+
+```haskell
+simpleEval :: Expr -> Int
+```
+
+that takes an (arbitrarily deeply nested) `Expr` and interprets it in the expected way, using Haskell's built-in `+`, `-`, and `*` operations. (We're not going to implement division, because we don't want to have to worry about dealing with fractional numbers or division by zero -- those things are interesting, but they're beside the point for this assignment.)
+
+This function should have the following sample behavior:
+
+```haskell
+ghci> simpleEval (NumE 8)
+8
+
+ghci> simpleEval (Plus (NumE 3) (Minus (NumE 2) (NumE 1)))
+4
+
+ghci> simpleEval (Times (Times (NumE 4) (NumE 6)) (Plus (NumE 1) (NumE 2)))
+72
+```
+
+### Problem 1(b): Adding support for variables (15 points)
+
+Evaluating arithmetic expressions like "3 + (2 - 1)" is all fine and good, but what if we want to evaluate expressions that contain variables, like "*x* + (2 - *y*)"?
+
+Let's represent variables using `String`s, and define a new data type, `VarExpr`, that's just like `Expr` except that it supports variables:
+
+```haskell
+data VarExpr = PlusVE VarExpr VarExpr
+             | MinusVE VarExpr VarExpr
+             | TimesVE VarExpr VarExpr
+             | NumVE Int
+             | Var String
+```
+
+We can now represent the expression "*x* + (2 - *y*)" using the `VarExpr`
+
+```haskell
+PlusVE (Var "x") (MinusVE (NumVE 2) (Var "y"))
+```
+
+We'd like to evaluate this expression -- but we clearly can't evaluate an expression like "*x* + (2 - *y*)" unless we've been told what the values of *x* and *y* are.  For that, we'll need an *environment* that associates variables with their values.
+
+For now, we'll use a list of pairs of `String`s and `Int`s as our environment:
+
+```haskell
+type ListEnv = [(String, Int)]
+```
+
+(Here, we're using Haskell's `type` keyword, which creates a *type alias* -- now `ListEnv` is an alias meaning `[(String, Int)]`, and we can write `ListEnv` in our code in place of `[(String, Int)]` from now on.)
+
+For this problem, you will write a function
+
+```
+varExprListEval :: VarExpr -> ListEnv -> Maybe Int
+```
+
+that takes a `VarExpr` `e` and a `ListEnv` `env` and returns the result of evaluating `e` *given the environment* `env`.  For example, suppose we have the following environment:
+
+```haskell
+[("x", 4), ("y", 7)]
+```
+
+To evaluate an expression like "*x* + (2 - *y*)" given an environment, we look up the values of *x* and *y* in the environment and then substitute those values into the expression.
+
+For this problem, you may assume that environments contain *at most one* binding for each variable.  For instance, you can expect that `varExpr` will never get an environment argument that looks like `[("x", 4), ("y", 7), ("x", 5)]`, because that environment contains more than one binding for *x*.
+
+Notice that unlike `simpleEval`, which returned an `Int`, `varExprListEval` returns a `Maybe Int`. That's because the provided expression `e` might contain a variable that doesn't appear in `env`, and in that case, `varExprListEval` should return `Nothing`.  Otherwise, `varExprListEval` returns the expression's `Int` value, wrapped in the `Just` data constructor, giving us a value of type `Maybe Int`, as desired.
+
+This function should have the following sample behavior:
+
+```haskell
+ghci> varExprListEval [("x", 3)] (Var "x")
+Just 3
+
+ghci> varExprListEval [("x", 4), ("y", 7)] (PlusVE (Var "x") (MinusVE (NumVE 2) (Var "y")))
+Just (-3)
+
+ghci> varExprListEval [("x", 4), ("y", 7)] (TimesVE (Var "z") (NumVE 3))
+Nothing
+```
+
+<details>
+  <summary>Hint</summary>
+
+  If you want to, you can write a helper function to look things up in a `ListEnv`.
+</details>
