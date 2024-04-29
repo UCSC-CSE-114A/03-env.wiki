@@ -226,10 +226,68 @@ Just (-3)
 
 ghci> varExprListEval [("x", 4), ("y", 7)] (TimesVE (Var "z") (NumVE 3))
 Nothing
+
+ghci> varExprListEval [] (TimesVE (Var "x") (NumVE 3))
+Nothing
+
+ghci> varExprListEval [] (TimesVE (NumVE 7) (NumVE 3))
+Just 21
 ```
 
 <details>
   <summary>Hint</summary>
 
-  If you want to, you can write a helper function to look things up in a `ListEnv`.
+  Consider writing a helper function to look things up in a `ListEnv`, and calling your helper function within `varExprListEval`. 
 </details>
+
+### Problem 1(c): A functional representation of environments
+
+So far, we've been representing environments as lists of pairs, like `[("x", 4), ("y", 7)]`.  But this isn't the only way to represent environments.  Conceptually, an environment is anything that associates variables with values.  Another way to represent an environment, then, would be as a *function* that takes a variable and returns the value associated with it.
+
+Since functions in Haskell always return *something*, we need a plan for what our function will do when it's given a variable that has no associated value.  An obvious choice is for our function to return `Nothing` in that case.  Therefore, our function will have type `String -> Maybe Int`.  We'll define a type alias `FunEnv` for this type:
+
+```
+type FunEnv = String -> Maybe Int
+```
+
+An environment of type `FunEnv` might look like this:
+
+```haskell
+\v -> if v == "x" then 4 else (if v == "y" then 7 else Nothing)
+```
+
+The above `FunEnv` environment is the equivalent of the `ListEnv` environment `[("x", 4), ("y", 7)]`.  If given the argument `"x"`, it returns `4`; if given the argument `"y"`, it returns `7`; and for any other argument, it returns `Nothing`.
+
+An environment that contains *no* bindings -- the equivalent of the `ListEnv` environment `[]` -- might look like this:
+
+```haskell
+\v -> Nothing
+```
+
+In other words, it's a function that ignores its argument and always returns `Nothing`, which is what we would expect when trying to look something up in an empty environment!
+
+For this problem, you will write a function
+
+```
+varExprListEval :: VarExpr -> FunEnv -> Maybe Int
+```
+
+that takes a `VarExpr` `e` and a `FunEnv` `env` and returns the result of evaluating `e` *given the environment* `env`.  As in problem 1(b), you may assume that environments contain *at most one* binding for each variable. If `e` contains variables not bound in `env`, `varExprFunEval` returns `Nothing`.  Otherwise, `varExprFunEval` returns the value of `e`, wrapped in `Just`.
+
+This function should have the following sample behavior:
+```haskell
+ghci> varExprFunEval (\v -> if v == "x" then 3 else Nothing) (Var "x")
+Just 3
+
+ghci> varExprFunEval (\v -> if v == "x" then 4 else (if v == "y" then 7 else Nothing)) (PlusVE (Var "x") (MinusVE (NumVE 2) (Var "y")))
+Just (-3)
+
+ghci> varExprFunEval (\v -> if v == "x" then 4 else (if v == "y" then 7 else Nothing)) (TimesVE (Var "z") (NumVE 3))
+Nothing
+
+ghci> varExprFunEval (\v -> Nothing) (TimesVE (Var "x") (NumVE 3))
+Nothing
+
+ghci> varExprFunEval (\v -> Nothing) (TimesVE (NumVE 7) (NumVE 3))
+Just 21
+```
