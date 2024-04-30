@@ -156,7 +156,7 @@ ghci> simpleEval (Times (Times (NumE 4) (NumE 6)) (Plus (NumE 1) (NumE 2)))
 
 ### Problem 1(b): Combining `Maybe Int`s (10 points)
 
-In the problem following this one, we'll write an interpreter that returns a `Maybe Int` instead of an `Int`.  As a stepping stone to doing that, let's write a function that will be useful.
+In the problem following this one, we'll write an interpreter that returns a `Maybe Int` instead of an `Int`.  As a stepping stone to doing that, let's write a useful helper function.
 
 Recall that Haskell's `Maybe` type is defined as follows:
 
