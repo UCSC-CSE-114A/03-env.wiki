@@ -1,4 +1,4 @@
-# Assignment 3: Environment-Passing Interpreters and Higher-Order Functions (135 points)
+# Assignment 3: Environment-Passing Interpreters and Higher-Order Functions (143 points)
 
 The objective of this assignment is for you to gain (more) practice with writing *interpreters* for small programming languages. We've already seen interpreters; in fact, you wrote one for Assignment 2. For this assignment, we'll move on to *environment-passing* interpreters.
 
@@ -354,7 +354,7 @@ Just 21
 
 ## Part 2: Printing and Comparing `VarExpr`s
 
-### Problem 2(a): An instance of `Show` for `VarExpr` (10 points)
+### Problem 2(a): An instance of `Show` for `VarExpr` (12 points)
 
 If you were to type a `VarExpr` like `TimesVE (NumVE 7) (NumVE 3)` into GHCi, you'd get an error like the following:
 
@@ -447,7 +447,7 @@ ghci> TimesVE (Var "x") (PlusVE (NumVE 1) (Var "y"))
   To turn an `Int` into a `String`, you can just call Haskell's built-in `show` function inside your own implementation of `show`.
 </details>
 
-### Problem 2(b): An instance of `Eq` for `VarExpr` (10 points)
+### Problem 2(b): An instance of `Eq` for `VarExpr` (12 points)
 
 What if we wanted to compare `VarExpr`s for equality using `(==)`?  Out of the box, Haskell won't let us do that, either:
 
@@ -644,7 +644,7 @@ We've already seen some higher-order functions on this assignment.  For instance
 
 In this part of the assignment, we will work with two famous higher-order functions: *map* and *reduce*.
 
-### 4(a): Evaluating all the expressions in a list (10 points)
+### 4(a): Evaluating all the expressions in a list (12 points)
 
 The *map* function (`map` in Haskell) takes a function and a list as arguments, and returns a new list in which the provided function has been applied to each element in the list.  For example, the call
 
@@ -708,7 +708,7 @@ ghci> evalAll (extendEnv "z" 3 (emptyEnv :: FunEnv)) [NumVE 1, Var "x", Var "z"]
   The tricky part of this problem is making the types work out correctly.  You can't just define `f` to *be* `varExprEval`, because `varExprEval` doesn't have the right type -- but `f` should *use* `varExprEval`.
 </details>
 
-### 4(b): Summing the values of the expressions in a list (10 points)
+### 4(b): Summing the values of the expressions in a list (12 points)
 
 The *reduce* function (`foldr` or `foldl` in Haskell) takes a function, a starting value, and a list as arguments, and returns a value that is the result of *combining* all the elements in the list using the provided function and starting value.  For example, the call
 
