@@ -345,6 +345,13 @@ ghci> varExprFunEval (\v -> Nothing) (TimesVE (NumVE 7) (NumVE 3))
 Just 21
 ```
 
+<details>
+  <summary>Hint</summary>
+
+  You can use `opMaybe` in the implementation of `varExprFunEval`.
+</details>
+
+
 ## Part 2: Printing and Comparing `VarExpr`s
 
 ### Problem 2(a): An instance of `Show` for `VarExpr` (10 points)
@@ -568,7 +575,7 @@ Other than that, `varExprEval` works just like `varExprListEval` and `varExprLis
 <details>
   <summary>Hint</summary>
 
-  You should call `lookupInEnv` inside `varExprEval`.
+  You can (and should!) use `lookupInEnv` inside `varExprEval`.  You can also use `opMaybe`.
 </details>
 
 You can use `emptyEnv` and `extendEnv` to construct environments to pass to `varExprEval`.  Here are some example calls to `varExprEval`:
