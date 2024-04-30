@@ -306,10 +306,10 @@ type FunEnv = String -> Maybe Int
 An environment of type `FunEnv` might look like this:
 
 ```haskell
-\v -> if v == "x" then 4 else (if v == "y" then 7 else Nothing)
+\v -> if v == "x" then Just 4 else (if v == "y" then Just 7 else Nothing)
 ```
 
-The above `FunEnv` environment is the equivalent of the `ListEnv` environment `[("x", 4), ("y", 7)]`.  If given the argument `"x"`, it returns `4`; if given the argument `"y"`, it returns `7`; and for any other argument, it returns `Nothing`.
+The above `FunEnv` environment is essentially the equivalent of the `ListEnv` environment `[("x", 4), ("y", 7)]`.  If given the argument `"x"`, it returns `Just 4`; if given the argument `"y"`, it returns `Just 7`; and for any other argument, it returns `Nothing`.
 
 An environment that contains *no* bindings -- the equivalent of the `ListEnv` environment `[]` -- might look like this:
 
@@ -329,13 +329,13 @@ that takes a `FunEnv` `env` and a `VarExpr` `expr` and returns the result of eva
 
 This function should have the following sample behavior:
 ```haskell
-ghci> varExprFunEval (\v -> if v == "x" then 3 else Nothing) (Var "x")
+ghci> varExprFunEval (\v -> if v == "x" then Just 3 else Nothing) (Var "x")
 Just 3
 
-ghci> varExprFunEval (\v -> if v == "x" then 4 else (if v == "y" then 7 else Nothing)) (PlusVE (Var "x") (MinusVE (NumVE 2) (Var "y")))
+ghci> varExprFunEval (\v -> if v == "x" then Just 4 else (if v == "y" then Just 7 else Nothing)) (PlusVE (Var "x") (MinusVE (NumVE 2) (Var "y")))
 Just (-1)
 
-ghci> varExprFunEval (\v -> if v == "x" then 4 else (if v == "y" then 7 else Nothing)) (TimesVE (Var "z") (NumVE 3))
+ghci> varExprFunEval (\v -> if v == "x" then Just 4 else (if v == "y" then Just 7 else Nothing)) (TimesVE (Var "z") (NumVE 3))
 Nothing
 
 ghci> varExprFunEval (\v -> Nothing) (TimesVE (Var "x") (NumVE 3))
