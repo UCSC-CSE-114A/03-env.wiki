@@ -345,7 +345,7 @@ ghci> varExprFunEval (\v -> Nothing) (TimesVE (NumVE 7) (NumVE 3))
 Just 21
 ```
 
-## Part 2: Printing and comparing `VarExpr`s
+## Part 2: Printing and Comparing `VarExpr`s
 
 ### Problem 2(a): An instance of `Show` for `VarExpr` (10 points)
 
