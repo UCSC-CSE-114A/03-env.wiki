@@ -1,4 +1,4 @@
-# Assignment 3: Environment-Passing Interpreters and Higher-Order Functions (125 points)
+# Assignment 3: Environment-Passing Interpreters and Higher-Order Functions (135 points)
 
 The objective of this assignment is for you to gain (more) practice with writing *interpreters* for small programming languages. We've already seen interpreters; in fact, you wrote one for Assignment 2. For this assignment, we'll move on to *environment-passing* interpreters.
 
@@ -154,7 +154,61 @@ ghci> simpleEval (Times (Times (NumE 4) (NumE 6)) (Plus (NumE 1) (NumE 2)))
 72
 ```
 
-### Problem 1(b): Adding support for variables (15 points)
+### Problem 1(b): Combining `Maybe Int`s (10 points)
+
+In the problem following this one, we'll write an interpreter that returns a `Maybe Int` instead of an `Int`.  As a stepping stone to doing that, let's write a function that will be useful.
+
+Recall that Haskell's `Maybe` type is defined as follows:
+
+```haskell
+data Maybe a = Just a | Nothing
+```
+
+Quoting from the [Haskell documentation](https://hackage.haskell.org/package/base-4.19.1.0/docs/Data-Maybe.html):
+
+> A value of type `Maybe a` either contains a value of type `a` (represented as `Just a`), or it is empty (represented as `Nothing`).
+
+For example, `Just 5` and `Just 3` are values of type `Maybe Int`, and `Nothing` is also a value of type `Maybe Int`.
+
+For  this problem, you will implement a function
+
+```haskell
+opMaybe :: (Int -> Int -> Int) -> Maybe Int -> Maybe Int -> Maybe Int
+```
+
+that takes binary operation `op` of type `Int -> Int -> Int` and two expressions `m1` and `m2` of type `Maybe Int`. If either (or both) of `m1` and `m2` is `Nothing`, then `opMaybe` returns `Nothing`.  Otherwise, `m1` and `m2` are both `Int`s with `Just` wrappers around them, and `opMaybe` returns the result of combining those `Int` values using `op`, wrapped in the `Just` constructor.
+
+Because `opMaybe` is a function that takes a function as an argument, it is a *higher-order function*.  We'll discuss higher-order functions more in part 4 of the assignment.
+
+The `opMaybe` function should have the following sample behavior:
+
+```haskell
+ghci> opMaybe (+) (Just 3) (Just 5)
+Just 8
+
+ghci> opMaybe (-) (Just 3) (Just 5)
+Just (-2)
+
+ghci> opMaybe (*) (Just 3) (Just 5)
+Just 15
+
+ghci> opMaybe (+) (Just 3) Nothing
+Nothing
+
+ghci> opMaybe (-) Nothing (Just 3)
+Nothing
+
+ghci> opMaybe (*) Nothing Nothing
+Nothing
+
+ghci> opMaybe (\x y -> x + y + 5) (Just 3) (Just 2)
+Just 10
+
+ghci> opMaybe (\x y -> x + y + 5) Nothing (Just 2)
+Nothing
+```
+
+### Problem 1(c): Adding support for variables (15 points)
 
 Evaluating arithmetic expressions like "3 + (2 - 1)" is all fine and good, but what if we want to evaluate expressions that contain variables, like "*x* + (2 - *y*)"?
 
@@ -224,10 +278,16 @@ Just 21
 <details>
   <summary>Hint</summary>
 
+  Use `opMaybe` to combine the results of recursive calls to `varExprListEval`.
+</details>
+
+<details>
+  <summary>Hint</summary>
+
   Consider writing a helper function to look things up in a `ListEnv`, and calling your helper function within `varExprListEval`.  You may want this helper function to have type `String -> ListEnv -> Maybe Int`.
 </details>
 
-### Problem 1(c): A functional representation of environments (15 points)
+### Problem 1(d): A functional representation of environments (15 points)
 
 So far, we've been representing environments as lists of pairs, like `[("x", 4), ("y", 7)]`.  But this isn't the only way to represent environments.  Conceptually, an environment is anything that associates variables with values.  Another way to represent an environment, then, would be as a *function* that takes a variable and returns the value associated with it.
 
@@ -508,9 +568,9 @@ Just 21
 
 ## Part 4: Higher-Order Functions
 
-A *higher-order function* is a function that takes a function as an argument, or returns a function as its return value.
+A *higher-order function* is a function that takes a function as an argument, or returns a function as its return value (or both).
 
-We've already seen some higher-order functions on this assignment.  (For instance, the implementation of `extendEnv` for `FunEnv` both takes a function as its argument *and* returns a function as its return value!)
+We've already seen some higher-order functions on this assignment.  For instance, `opMaybe` is a higher-order function because it takes a function as its first argument.  The implementation of `extendEnv` for `FunEnv` is also a higher-order function: it takes a function as its argument *and* returns a function as its return value!)
 
 In this part of the assignment, we will work with two famous higher-order functions: *map* and *reduce*.
 
