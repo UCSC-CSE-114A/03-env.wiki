@@ -404,6 +404,12 @@ ghci> show (Plus (NumE 3) (Minus (NumE 2) (NumE 1)))
 
 ghci> show (Times (Times (NumE 4) (NumE 6)) (Plus (NumE 1) (NumE 2)))
 "((4 * 6) * (1 + 2))"
+
+ghci> show (Var "x")
+"x"
+
+ghci> show (TimesVE (Var "x") (PlusVE (NumVE 1) (Var "y")))
+"(x * (1 + y))"
 ```
 
 Once the definition of `show` is in place inside the `Show` instance declaration for `VarExpr`, you should see the following behavior from GHCi:
@@ -420,7 +426,19 @@ ghci> Plus (NumE 3) (Minus (NumE 2) (NumE 1))
 
 ghci> Times (Times (NumE 4) (NumE 6)) (Plus (NumE 1) (NumE 2))
 ((4 * 6) * (1 + 2))
+
+ghci> Var "x"
+x
+
+ghci> TimesVE (Var "x") (PlusVE (NumVE 1) (Var "y"))
+(x * (1 + y))
 ```
+
+<details>
+  <summary>Hint</summary>
+
+  To turn an `Int` into a `String`, you can just call Haskell's built-in `show` function inside your own implementation of `show`.
+</details>
 
 ### Problem 2(b): An instance of `Eq` for `VarExpr` (10 points)
 
