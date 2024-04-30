@@ -176,7 +176,7 @@ For  this problem, you will implement a function
 opMaybe :: (Int -> Int -> Int) -> Maybe Int -> Maybe Int -> Maybe Int
 ```
 
-that takes binary operation `op` of type `Int -> Int -> Int` and two expressions `m1` and `m2` of type `Maybe Int`. If either (or both) of `m1` and `m2` is `Nothing`, then `opMaybe` returns `Nothing`.  Otherwise, `m1` and `m2` are both `Int`s with `Just` wrappers around them, and `opMaybe` returns the result of combining those `Int` values using `op`, wrapped in the `Just` constructor.
+that takes a binary operation `op` of type `Int -> Int -> Int` and two expressions `m1` and `m2` of type `Maybe Int`. If either (or both) of `m1` and `m2` is `Nothing`, then `opMaybe` returns `Nothing`.  Otherwise, `m1` and `m2` are both `Int`s with `Just` wrappers around them, and `opMaybe` returns the result of combining those `Int` values using `op`, wrapped in the `Just` constructor.
 
 Because `opMaybe` is a function that takes a function as an argument, it is a *higher-order function*.  We'll discuss higher-order functions more in part 4 of the assignment.
 
@@ -207,6 +207,12 @@ Just 10
 ghci> opMaybe (\x y -> x + y + 5) Nothing (Just 2)
 Nothing
 ```
+
+<details>
+  <summary>Hint</summary>
+
+  You can implement `opMaybe` using just two equations: one to handle the case where both `Maybe Int` arguments are constructed using `Just`, and one to handle every other case.
+</details>
 
 ### Problem 1(c): Adding support for variables (15 points)
 
@@ -327,7 +333,7 @@ ghci> varExprFunEval (\v -> if v == "x" then 3 else Nothing) (Var "x")
 Just 3
 
 ghci> varExprFunEval (\v -> if v == "x" then 4 else (if v == "y" then 7 else Nothing)) (PlusVE (Var "x") (MinusVE (NumVE 2) (Var "y")))
-Just (-3)
+Just (-1)
 
 ghci> varExprFunEval (\v -> if v == "x" then 4 else (if v == "y" then 7 else Nothing)) (TimesVE (Var "z") (NumVE 3))
 Nothing
