@@ -666,7 +666,7 @@ that takes a list of `VarExpr`s and an environment, and, using `map`, evaluates 
 
 ```haskell
 ghci> evalAll emptyEnv [(NumVE 30) (NumVE 40) (NumVE 20)]
-Just 30, Just 40, Just 20]
+[Just 30, Just 40, Just 20]
 
 ghci> evalAll emptyEnv [(TimesVE (Var "z") (NumVE 3)), (TimesVE (NumVE 0) (NumVE 3))]
 [Nothing, Just 0]
