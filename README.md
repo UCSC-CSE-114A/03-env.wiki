@@ -269,7 +269,7 @@ ghci> varExprListEval [("x", 3)] (Var "x")
 Just 3
 
 ghci> varExprListEval [("x", 4), ("y", 7)] (PlusVE (Var "x") (MinusVE (NumVE 2) (Var "y")))
-Just (-3)
+Just (-1)
 
 ghci> varExprListEval [("x", 4), ("y", 7)] (TimesVE (Var "z") (NumVE 3))
 Nothing
@@ -552,6 +552,30 @@ instance Env FunEnv where
 
 Notice how in the instance declarations, the type variable `a` used in the type class declaration is replaced by `ListEnv` or `FunEnv` respectively.
 
+If `emptyEnv`, `lookupInEnv`, and `extendEnv` are implemented correctly for the `ListEnv` and `FunEnv` instances of `Env`, you should get the following sample behavior:
+
+```haskell
+ghci> lookupInEnv "x" (extendEnv "x" 3 (emptyEnv :: ListEnv))
+Just 3
+
+ghci> lookupInEnv "y" (extendEnv "x" 3 (emptyEnv :: ListEnv))
+Nothing
+
+ghci> lookupInEnv "y" (extendEnv "x" 3 (extendEnv "y" 4 (emptyEnv :: ListEnv)))
+Just 4
+
+ghci> lookupInEnv "x" (extendEnv "x" 3 (emptyEnv :: FunEnv))
+Just 3
+
+ghci> lookupInEnv "y" (extendEnv "x" 3 (emptyEnv :: FunEnv))
+Nothing
+
+ghci> lookupInEnv "y" (extendEnv "x" 3 (extendEnv "y" 4 (emptyEnv :: FunEnv)))
+Just 4
+```
+
+In the above examples, we have to put explicit type annotations on `emptyEnv` so that Haskell's type inference can figure out which type of environment we are working with.  Other than that, though, calls to `lookupInEnv` and `extendEnv` are exactly the same, regardless of whether `emptyEnv` is a `ListEnv` or a `FunEnv`.
+
 <details>
   <summary>Hint</summary>
 
@@ -578,22 +602,37 @@ Other than that, `varExprEval` works just like `varExprListEval` and `varExprLis
   You can (and should!) use `lookupInEnv` inside `varExprEval`.  You can also use `opMaybe`.
 </details>
 
-You can use `emptyEnv` and `extendEnv` to construct environments to pass to `varExprEval`.  Here are some example calls to `varExprEval`:
+You can use `emptyEnv` and `extendEnv` to construct environments to pass to `varExprEval`.  You'll need to add either a `ListEnv` or a `FunEnv` type annotation to `emptyEnv`.  Here are some sample calls to `varExprEval`:
 
 ```haskell
-ghci> varExprEval (extendEnv "x" 3 emptyEnv) (Var "x")
+ghci> varExprEval (extendEnv "x" 3 (emptyEnv :: ListEnv)) (Var "x")
 Just 3
 
-ghci> varExprEval (extendEnv "x" 3 (extendEnv "y" 7 emptyEnv)) (PlusVE (Var "x") (MinusVE (NumVE 2) (Var "y")))
+ghci> varExprEval (extendEnv "x" 3 (extendEnv "y" 7 (emptyEnv :: ListEnv))) (PlusVE (Var "x") (MinusVE (NumVE 2) (Var "y")))
 Just (-3)
 
-ghci> varExprEval (extendEnv "x" 3 (extendEnv "y" 7 emptyEnv)) (TimesVE (Var "z") (NumVE 3))
+ghci> varExprEval (extendEnv "x" 3 (extendEnv "y" 7 (emptyEnv :: ListEnv))) (TimesVE (Var "z") (NumVE 3))
 Nothing
 
-ghci> varExprEval emptyEnv (TimesVE (Var "x") (NumVE 3))
+ghci> varExprEval (emptyEnv :: ListEnv) (TimesVE (Var "x") (NumVE 3))
 Nothing
 
-ghci> varExprEval emptyEnv (TimesVE (NumVE 7) (NumVE 3))
+ghci> varExprEval (emptyEnv :: ListEnv) (TimesVE (NumVE 7) (NumVE 3))
+Just 21
+
+ghci> varExprEval (extendEnv "x" 3 (emptyEnv :: FunEnv)) (Var "x")
+Just 3
+
+ghci> varExprEval (extendEnv "x" 3 (extendEnv "y" 7 (emptyEnv :: FunEnv))) (PlusVE (Var "x") (MinusVE (NumVE 2) (Var "y")))
+Just (-3)
+
+ghci> varExprEval (extendEnv "x" 3 (extendEnv "y" 7 (emptyEnv :: FunEnv))) (TimesVE (Var "z") (NumVE 3))
+Nothing
+
+ghci> varExprEval (emptyEnv :: FunEnv) (TimesVE (Var "x") (NumVE 3))
+Nothing
+
+ghci> varExprEval (emptyEnv :: FunEnv) (TimesVE (NumVE 7) (NumVE 3))
 Just 21
 ```
 
