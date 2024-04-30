@@ -246,7 +246,7 @@ type ListEnv = [(String, Int)]
 
 For this problem, you will write a function
 
-```
+```haskell
 varExprListEval :: VarExpr -> ListEnv -> Maybe Int
 ```
 
@@ -299,7 +299,7 @@ So far, we've been representing environments as lists of pairs, like `[("x", 4),
 
 Since functions in Haskell always return *something*, we need a plan for what our function will do when it's given a variable that has no associated value.  An obvious choice is for our function to return `Nothing` in that case.  Therefore, our function will have type `String -> Maybe Int`.  We'll define a type alias `FunEnv` for this type:
 
-```
+```haskell
 type FunEnv = String -> Maybe Int
 ```
 
@@ -321,7 +321,7 @@ In other words, it's a function that ignores its argument and always returns `No
 
 For this problem, you will write a function
 
-```
+```haskell
 varExprListEval :: VarExpr -> FunEnv -> Maybe Int
 ```
 
