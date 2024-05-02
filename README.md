@@ -428,7 +428,7 @@ ghci> NumVE 8
 ghci> TimesVE (NumVE 7) (NumVE 3)
 (7 * 3)
 
-ghci> PlusVE (NumVE 3) (Minus (NumVE 2) (NumVE 1))
+ghci> PlusVE (NumVE 3) (MinusVE (NumVE 2) (NumVE 1))
 (3 + (2 - 1))
 
 ghci> TimesVE (TimesVE (NumVE 4) (NumVE 6)) (PlusVE (NumVE 1) (NumVE 2))
