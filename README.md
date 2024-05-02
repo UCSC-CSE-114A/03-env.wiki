@@ -147,10 +147,10 @@ This function should have the following sample behavior:
 ghci> simpleEval (NumE 8)
 8
 
-ghci> simpleEval (Plus (NumE 3) (Minus (NumE 2) (NumE 1)))
+ghci> simpleEval (PlusE (NumE 3) (MinusE (NumE 2) (NumE 1)))
 4
 
-ghci> simpleEval (Times (Times (NumE 4) (NumE 6)) (Plus (NumE 1) (NumE 2)))
+ghci> simpleEval (TimesE (TimesE (NumE 4) (NumE 6)) (PlusE (NumE 1) (NumE 2)))
 72
 ```
 
