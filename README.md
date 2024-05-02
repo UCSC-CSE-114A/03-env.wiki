@@ -473,7 +473,7 @@ instance Eq VarExpr where
 
 This *instance declaration* declares that `VarExpr` is an instance of the `Eq` type class.  **Inside the instance declaration** (in place of the `...`), define a function `(==) :: VarExpr -> VarExpr -> Bool` that takes two `VarExpr`s and returns `True` if they are equal and `False` if they are not.
 
-To do the equality comparison, you should evaluate both `VarExpr`s *in an empty environment* (using one of the interpreters that you implemented in part 1 of the assignment).  Since you are evaluating the functions in an empty environment, expressions that contain variables will always evaluate to `Nothing`.  This means that for the purposes of this problem, any two expressions that contain variables will always be considered equal!
+To do the equality comparison, you should evaluate both `VarExpr`s *in an empty environment* (using one of the interpreters that you implemented in part 1 of the assignment), and compare the results of evaluating them.  Since you are evaluating the expressions in an empty environment, expressions that contain variables will always evaluate to `Nothing`.  This means that for the purposes of this problem, any two expressions that contain variables will always be considered equal!
 
 The `(==)` function should have the following example behavior:
 
