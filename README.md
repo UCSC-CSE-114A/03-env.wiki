@@ -400,16 +400,16 @@ This *instance declaration* declares that `VarExpr` is an instance of the `Show`
 The `show` function should have the following example behavior:
 
 ```haskell
-ghci> show (NumE 8)
+ghci> show (NumVE 8)
 "8"
 
 ghci> show (TimesVE (NumVE 7) (NumVE 3))
 "(7 * 3)"
 
-ghci> show (Plus (NumE 3) (Minus (NumE 2) (NumE 1)))
+ghci> show (PlusVE (NumVE 3) (MinusVE (NumVE 2) (NumVE 1)))
 "(3 + (2 - 1))"
 
-ghci> show (Times (Times (NumE 4) (NumE 6)) (Plus (NumE 1) (NumE 2)))
+ghci> show (TimesVE (TimesVE (NumVE 4) (NumVE 6)) (PlusVE (NumVE 1) (NumVE 2)))
 "((4 * 6) * (1 + 2))"
 
 ghci> show (Var "x")
@@ -422,16 +422,16 @@ ghci> show (TimesVE (Var "x") (PlusVE (NumVE 1) (Var "y")))
 Once the definition of `show` is in place inside the `Show` instance declaration for `VarExpr`, you should see the following behavior from GHCi:
 
 ```haskell
-ghci> NumE 8
+ghci> NumVE 8
 8
 
 ghci> TimesVE (NumVE 7) (NumVE 3)
 (7 * 3)
 
-ghci> Plus (NumE 3) (Minus (NumE 2) (NumE 1))
+ghci> PlusVE (NumVE 3) (Minus (NumVE 2) (NumVE 1))
 (3 + (2 - 1))
 
-ghci> Times (Times (NumE 4) (NumE 6)) (Plus (NumE 1) (NumE 2))
+ghci> TimesVE (TimesVE (NumVE 4) (NumVE 6)) (PlusVE (NumVE 1) (NumVE 2))
 ((4 * 6) * (1 + 2))
 
 ghci> Var "x"
