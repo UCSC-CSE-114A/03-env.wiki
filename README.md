@@ -488,7 +488,7 @@ ghci> Var "x" == Var "x"
 True
 ghci> Var "y" == Var "x"
 True
-ghci> (TimesVE (NumVE 7) (NumVE 3)) == (TimesVE (NumVE 7) (Var "x")))
+ghci> (TimesVE (NumVE 7) (NumVE 3)) == (TimesVE (NumVE 7) (Var "x"))
 False
 ```
 
