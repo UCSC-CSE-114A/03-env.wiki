@@ -726,7 +726,7 @@ For this problem, you will use `foldr` to implement a function
 sumEval :: Env a => a -> [VarExpr] -> Maybe Int
 ```
 
-that takes a list of `VarExpr`s and an environment, and, using `foldr`, evaluates each `VarExpr` using the provided environment, resulting in a single `Maybe Int` value.  If any of the provided `VarExpr`s evaluate to `Nothing`, then `sumEval` should return `Nothing`; otherwise, it should return the sum of the `Int`s they evaluate to, wrapped in a `Just`.  Your implementation of `evalAll` *must* be written using `foldr`; don't change the skeleton code.  Your job will be to write the function `f` that is passed to `foldr`.
+that takes a list of `VarExpr`s and an environment, and, using `foldr`, evaluates each `VarExpr` using the provided environment, resulting in a single `Maybe Int` value.  If any of the provided `VarExpr`s evaluate to `Nothing`, then `sumEval` should return `Nothing`; otherwise, it should return the sum of the `Int`s they evaluate to, wrapped in a `Just`.  Your implementation of `sumEval` *must* be written using `foldr`; don't change the skeleton code.  Your job will be to write the function `f` that is passed to `foldr`.
 
 `sumEval` should have the following sample behavior:
 
