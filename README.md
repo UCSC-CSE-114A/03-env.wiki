@@ -640,7 +640,7 @@ Just 21
 
 A *higher-order function* is a function that takes a function as an argument, or returns a function as its return value (or both).
 
-We've already seen some higher-order functions on this assignment.  For instance, `opMaybe` is a higher-order function because it takes a function as its first argument.  The implementation of `extendEnv` for `FunEnv` is also a higher-order function: it takes a function as its argument *and* returns a function as its return value!)
+We've already seen some higher-order functions on this assignment.  For instance, `opMaybe` is a higher-order function because it takes a function as its first argument.  The implementation of `extendEnv` for `FunEnv` is also a higher-order function: it takes a function as its argument *and* returns a function as its return value!
 
 In this part of the assignment, we will work with two famous higher-order functions: *map* and *reduce*.
 
