@@ -13,7 +13,7 @@ To complete this assignment, you will need the following tools installed. You ca
 * Haskell's [Stack](https://docs.haskellstack.org/en/stable/) toolchain
     - The Stack website has specific instructions for each operating system (e.g. Windows, MacOS).
 * The UCSC [autograder](https://github.com/edulinq/autograder-py) command-line interface
-    - This can be installed using `python3 -m pip install autograder-py`.
+    - This can be installed using `python3 -m pip install -U autograder-py`.
     - You will need to have Python installed on your system to use the autograder client.
 
 ## Submission Instructions
@@ -29,11 +29,7 @@ When you are ready to submit your solutions to the autograder, follow these inst
 2. Commit your changes and push your Git repository. (You should be doing this regularly anyway!)
 3. Submit your solutions using the autograder client:
     ```shell
-    python3 -m autograder.cli.submission.submit \
-        --user "YOUR UCSC EMAIL HERE" \
-        --pass "YOUR AUTOGRADER PASSWORD HERE" \
-        INTEGRITY.md \
-        src/Hw3.hs
+    python3 -m autograder.run.submit INTEGRITY.md src/Hw3.hs
     ```
     This command will submit your code for evaluation and print out the autograding results.
     - **WARNING:** The "autograder password" is not the same as your UCSC Blue or Gold password! You should have received an email from the autograder system near the start of the academic term; that's the password you should be using.
@@ -45,8 +41,8 @@ If you worked on a team, then **each teammate still needs to individually submit
 You can submit as many times as you like before the deadline, and only the last submission will be counted.
 
 The autograder client has several other commands that you might find useful.
-* To see the results of your last submission, use `python3 -m autograder.cli.submission.peek` with the same `--user` and `--pass` parameters as above.
-* To see the results of all of your previous submissions, use `python3 -m autograder.cli.submission.history` with the same `--user` and `--pass` parameters as above.
+* To see the results of your last submission, use `python3 -m autograder.run.peek`.
+* To see the results of all of your previous submissions, use `python3 -m autograder.run.history`.
 
 The [autograder client documentation](https://github.com/edulinq/autograder-py/blob/main/README.md#commands-for-students) has a fuller list of commands and their uses.
 
