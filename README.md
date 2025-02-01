@@ -310,7 +310,7 @@ For this problem, you will write a function
 varExprFunEval :: FunEnv -> VarExpr -> Maybe Int
 ```
 
-that takes a `FunEnv` `env` and a `VarExpr` `expr` and returns the result of evaluating `expr` *given the environment* `env`.  As in problem 1(b), you may assume that environments contain *at most one* binding for each variable. If `expr` contains variables not bound in `env`, `varExprFunEval` returns `Nothing`.  Otherwise, `varExprFunEval` returns the value of `expr`, wrapped in `Just`.
+that takes a `FunEnv` `env` and a `VarExpr` `expr` and returns the result of evaluating `expr` *given the environment* `env`.  As in problem 1(c), you may assume that environments contain *at most one* binding for each variable. If `expr` contains variables not bound in `env`, `varExprFunEval` returns `Nothing`.  Otherwise, `varExprFunEval` returns the value of `expr`, wrapped in `Just`.
 
 This function should have the following sample behavior:
 ```haskell
