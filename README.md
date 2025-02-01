@@ -579,7 +579,7 @@ varExprEval :: Env a => VarExpr -> a -> Maybe Int
 
 The `Env a` at the beginning of the type signature is a *type class constraint* saying that whatever takes the place of the type variable `a` had better be some type for which there's an instance of the `Env` type class.  (In this case, there will be two choices: `ListEnv` and `FunEnv`.)  Accordingly, the `varExprEval` function needs to be written in a way that works no matter which instance of `Env` you decide to use.
 
-Other than that, `varExprEval` works just like `varExprListEval` and `varExprListEval`.  It takes a `VarExpr` `expr` and an environment `env` and returns the result of evaluating `expr` given the environment `env`.  As in problem 1(b), you may assume that environments contain *at most one* binding for each variable. If `expr` contains variables not bound in `env`, `varExprEval` returns `Nothing`.  Otherwise, `varExprEval` returns the value of `expr`, wrapped in `Just`.
+Other than that, `varExprEval` works just like `varExprListEval` and `varExprListEval`.  It takes a `VarExpr` `expr` and an environment `env` and returns the result of evaluating `expr` given the environment `env`.  As in problem 1(c), you may assume that environments contain *at most one* binding for each variable. If `expr` contains variables not bound in `env`, `varExprEval` returns `Nothing`.  Otherwise, `varExprEval` returns the value of `expr`, wrapped in `Just`.
 
 <details>
   <summary>Hint</summary>
