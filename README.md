@@ -27,7 +27,7 @@ When you are ready to submit your solutions to the autograder, follow these inst
 2. Commit and push your changes to your private repository on the CSE114A GitHub organization. (You should be doing this incrementally as you work on the assignment anyway.)
 3. Submit your solutions using the autograder client:
     ```shell
-    python3 -m autograder.run.submit INTEGRITY.md src/TailRecursion.hs src/Hw3.hs --user <email> --pass <password> --course <course>
+    python3 -m autograder.run.submit INTEGRITY.md src/Hw3.hs --user <email> --pass <password> --course <course>
     ```
     where `<email>` is your UCSC email address, `<password>` is your autograder password, and `<course>` is an identifier specific to this course and section, which you can find on the Canvas assignment description for this assignment.
 
