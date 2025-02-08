@@ -594,7 +594,7 @@ ghci> varExprEval (extendEnv "x" 3 (emptyEnv :: ListEnv)) (Var "x")
 Just 3
 
 ghci> varExprEval (extendEnv "x" 3 (extendEnv "y" 7 (emptyEnv :: ListEnv))) (PlusVE (Var "x") (MinusVE (NumVE 2) (Var "y")))
-Just (-3)
+Just (-2)
 
 ghci> varExprEval (extendEnv "x" 3 (extendEnv "y" 7 (emptyEnv :: ListEnv))) (TimesVE (Var "z") (NumVE 3))
 Nothing
@@ -609,7 +609,7 @@ ghci> varExprEval (extendEnv "x" 3 (emptyEnv :: FunEnv)) (Var "x")
 Just 3
 
 ghci> varExprEval (extendEnv "x" 3 (extendEnv "y" 7 (emptyEnv :: FunEnv))) (PlusVE (Var "x") (MinusVE (NumVE 2) (Var "y")))
-Just (-3)
+Just (-2)
 
 ghci> varExprEval (extendEnv "x" 3 (extendEnv "y" 7 (emptyEnv :: FunEnv))) (TimesVE (Var "z") (NumVE 3))
 Nothing
