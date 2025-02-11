@@ -491,7 +491,7 @@ Wouldn't it be nice if we could avoid repeating so much code, and write just *on
 
 ### Problem 3(a): A type class for environments (30 points)
 
-In this problem, you will use the type class mechanism to define an `Env` type class.
+In this problem, we will use the type class mechanism to define an `Env` type class and then implement some instances of `Env`.
 
 We've seen that `Eq` is a type class for things that are comparable for equality using `(==)`, and `Show` is a type class for things that can be turned into printable strings using `show`.  Likewise, `Env` is going to be a type class for things that can be used to look up the values of variables -- in other words, `Env` is going to be a type class for environments.
 
